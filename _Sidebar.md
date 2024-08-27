@@ -1,2 +1,3 @@
-* ### [Mobile Media Extension](Home)
-* ### [Functions](Functions)
+* ### [Mobile Utils Extension](Home)
+  * ### [Mobile Media](media)
+  * ### [Device Vibration](vibration)
