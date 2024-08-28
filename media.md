@@ -85,7 +85,7 @@ This function operates asynchronously, which means that it does not immediately 
 |----|----|----|
 |type|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The string `"MobileUtils_Camera_Open"`|
 |path|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The path to the photo|
-|success|[Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|Whether successful|
+|success|[Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|Whether a picture was taken|
 
 <br>
 
@@ -399,7 +399,7 @@ if(async_load[?"type"] == "MobileUtils_Gallery_Open")
     Obj_MobileUtils_Gallery_Picture.sprite = sprite_add(_path, 0, 0, 0, 0, 0);
 }
 ```
-The code above is was extracted from the [MobileUtils_Gallery_Open](media#mobileutils_gallery_open) sample and shows an example on to get the width of an image (for a complete example please refer to the respective function).
+The code above was extracted from the [MobileUtils_Gallery_Open](media#mobileutils_gallery_open) sample and shows an example on how to get the width of an image (for a complete example please refer to the respective function).
 
 <br>
 
