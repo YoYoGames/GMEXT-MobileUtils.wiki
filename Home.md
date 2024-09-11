@@ -2,17 +2,22 @@
 
 # **Mobile Utils**
 
-Mobile Utils is a set of extensions offering functionality on the mobile platforms **Android** and **iOS**.
+Mobile Utils is a set of extensions offering various functionality on the mobile platforms **Android** and **iOS**.
+
+> [!NOTE]
+>
+>  In order to avoid injecting unnecessary permissions into the application manifest this module is separated into several distinct modules depending on your game requirements.
 
 ## Modules
 
 These are the modules under the Mobile Utils extension.
 
-> [!NOTE]
->
->  The modules themselves are split up into multiple smaller extensions, allowing you to include only the functionality you need in your projects.
-
-* [Mobile Media](media)
+* [Camera](camera)
+* [Gallery](gallery)
+* [Image Tools](image_tools)
+* [Share](share)
+* [Settings](settings)
+* [Night Mode](nightmode)
 * [Device Vibration](vibration)
 
 <br>
