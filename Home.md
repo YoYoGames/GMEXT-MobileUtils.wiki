@@ -19,6 +19,7 @@ These are the modules under the Mobile Utils extension.
 * [Settings](settings)
 * [Night Mode](nightmode)
 * [Device Vibration](vibration)
+* [Local Notifications](local_notifications)
 
 <br>
 

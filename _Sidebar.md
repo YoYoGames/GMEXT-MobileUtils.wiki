@@ -6,3 +6,4 @@
   * ### [Settings](settings)
   * ### [Night Mode](nightmode)
   * ### [Device Vibration](vibration)
+  * ### [Local Notifications](local_notifications)
