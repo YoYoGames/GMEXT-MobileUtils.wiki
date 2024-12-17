@@ -1,4 +1,4 @@
-* ### [Mobile Utils Extension](home)
+* ### Mobile Utils Extension
   * ### [Camera](camera)
   * ### [Gallery](gallery)
   * ### [Image Tools](image_tools)
