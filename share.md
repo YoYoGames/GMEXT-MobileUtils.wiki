@@ -29,14 +29,14 @@ This function brings up a share popup.
 **Syntax:**
 
 > ```gml
-> MobileUtils_Share_Open(title, path, mime)
+> MobileUtils_Share_Open(title, mime, path)
 > ```
 
 |Argument|Type|Description|
 |----|----|----|
 |title|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Title of the share (not available for all the providers)|
-|path|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The path to the file|
 |mime|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|One of the following strings: `"text/plain"`, `"text/rtf"`, `"text/html"`, `"text/json"`, `"image/jpg"`, `"image/gif"`, `"application/pdf"`, `"*/*"`|
+|path|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The path to the file|
 
 <br>
 
