@@ -2,21 +2,25 @@
 
 # **Device Vibration**
 
-This module contains functions to interact with device vibration on the Android, iOS and HTML5 platforms.
+This module triggers device vibration and haptic feedback on **Android** and **iOS**.
+
+The predefined effects use platform-specific enumerations that overlap numerically — always select the effect with the enum member that matches the running platform (see [mobile_utils_vibrate_predefined](vibration#mobile_utils_vibrate_predefined)).
 
 ## Functions
 
-The following functions can be used:
+The following functions are provided to work with vibration:
 
-* [MobileUtils_Vibrate_Shot](vibration#mobileutils_vibrate_shot)
-* [MobileUtils_Vibrate_Predefined](vibration#mobileutils_vibrate_predefined)
-* [MobileUtils_Vibrate_Is_Available](vibration#mobileutils_vibrate_is_available)
+* [mobile_utils_vibrate_is_available](vibration#mobile_utils_vibrate_is_available)
+* [mobile_utils_vibrate_predefined](vibration#mobile_utils_vibrate_predefined)
+* [mobile_utils_vibrate_shot](vibration#mobile_utils_vibrate_shot)
 
 ## Constants
 
-These are the constants that you can use:
+The following constants are used by this module:
 
-* [MobileUtils_VIBRATE_KIND](vibration#mobileutils_vibrate_kind)
+* [MobileUtilsVibrationAvailability](vibration#mobileutilsvibrationavailability)
+* [MobileUtilsAndroidVibrationKind](vibration#mobileutilsandroidvibrationkind)
+* [MobileUtilsIOSVibrationKind](vibration#mobileutilsiosvibrationkind)
 
 <br>
 
@@ -24,131 +28,23 @@ These are the constants that you can use:
 
 <p align="right"><a href="#top">Back To Top</a></p>
 
-# MobileUtils_Vibrate_Shot
+# mobile_utils_vibrate_is_available
 
-This function creates a one-shot vibration.
+This function reports what level of vibration / haptic support the device has.
 
-A one-shot vibration will vibrate constantly for the specified period of time at the specified amplitude, and then stop.
+The returned value is a member of the [MobileUtilsVibrationAvailability](vibration#mobileutilsvibrationavailability) enumeration. Call this before triggering a vibration to decide whether it will have any effect.
 
 > [!NOTE]
 >
->  On iOS versions < 13 this function's `milliseconds` parameter is ignored and it plays a medium impact predefined effect instead (`MobileUtils_VIBRATE_KIND_IOS_IMPACT_MEDIUM`).
+>  `HapticEngine` is only ever returned on iOS (devices with a Core Haptics engine). Android reports either `None` or `Basic`.
 
 <br>
 
 **Syntax:**
 
 > ```gml
-> MobileUtils_Vibrate_Shot(milliseconds, amplitude)
+> mobile_utils_vibrate_is_available()
 > ```
-
-|Argument|Type|Description|
-|----|----|----|
-|milliseconds|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The number of milliseconds to vibrate|
-|amplitude|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The amplitude of the vibration. This is a value between 1 and 255, or -1 for the default|
-
-<br>
-
- <br>
-
-<br>
-
-**Returns:**
-
-> N/A
-
-<br>
-
-**Example:**
-
-```gml
-if(MobileUtils_Vibrate_Is_Available())
-{
-    MobileUtils_Vibrate_Shot(1000);
-}
-```
-The code example first checks if device vibration is available using [MobileUtils_Vibrate_Is_Available](vibration#mobileutils_vibrate_is_available). If it is, a one-shot vibration of one second is created using [MobileUtils_Vibrate_Shot](vibration#mobileutils_vibrate_shot).
-
-<br>
-
-<br>
-
----
-
-<p align="right"><a href="#top">Back To Top</a></p>
-
-# MobileUtils_Vibrate_Predefined
-
-This function creates a predefined vibration effect.
-
-> [!NOTE]
->
->  This function is unsupported on HTML5.
-
-<br>
-
-**Syntax:**
-
-> ```gml
-> MobileUtils_Vibrate_Predefined(effectId)
-> ```
-
-|Argument|Type|Description|
-|----|----|----|
-|effectId|[MobileUtils_VIBRATE_KIND](vibration#mobileutils_vibrate_kind)|The predefined effect to create|
-
-<br>
-
- <br>
-
-<br>
-
-**Returns:**
-
-> N/A
-
-<br>
-
-**Example:**
-
-```gml
-if (os_type != os_android) { exit; }
-
-var _perm_vibrate = "android.permission.VIBRATE";
-if (os_check_permission(_perm_vibrate))
-{
-    MobileUtils_Vibrate_Predefined(MobileUtils_VIBRATE_KIND_ANDROID_HEAVY_CLICK);
-} else
-{
-    os_request_permission(_perm_vibrate);
-}
-```
-
-<br>
-
-<br>
-
----
-
-<p align="right"><a href="#top">Back To Top</a></p>
-
-# MobileUtils_Vibrate_Is_Available
-
-This function returns if device vibration is available.
-
-The function returns 0 if vibration is not available, 1 if it is and 2 if extra functionality can be used.
-
-<br>
-
-**Syntax:**
-
-> ```gml
-> MobileUtils_Vibrate_Is_Available()
-> ```
-
-<br>
-
- <br>
 
 <br>
 
@@ -156,54 +52,182 @@ The function returns 0 if vibration is not available, 1 if it is and 2 if extra 
 
 > [Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
 
+The device's vibration capability
+
 <br>
 
 **Example:**
 
 ```gml
-if (MobileUtils_Vibrate_Is_Available())
+if (mobile_utils_vibrate_is_available() == MobileUtilsVibrationAvailability.None)
 {
-    show_debug_message("This device supports vibration.");
+    show_debug_message("Vibration is not available.");
 }
 ```
-The code example above checks if device vibration is available using [MobileUtils_Vibrate_Is_Available](vibration#mobileutils_vibrate_is_available) and shows a debug message if true.
+The code above checks whether the device can vibrate at all.
 
 <br>
 
-<br>
 
 ---
 
 <p align="right"><a href="#top">Back To Top</a></p>
 
-# MobileUtils_VIBRATE_KIND
+# mobile_utils_vibrate_predefined
 
-This set of constants represents the predefined vibration effects that can be used.
+This function plays one of the device's predefined haptic effects.
 
-> [!NOTE]
+The `kind` is a value from the platform-specific enumeration for the device you are running on: use a [MobileUtilsAndroidVibrationKind](vibration#mobileutilsandroidvibrationkind) member on Android and a [MobileUtilsIOSVibrationKind](vibration#mobileutilsiosvibrationkind) member on iOS. Branch on `os_type` to choose the correct one.
+
+> [!WARNING]
 >
->  Constants are included for both Android and iOS. You should make sure to use the right constant on the right platform.
+>  The two enumerations share the same low integers with different meanings (for example `2` is `Tick` on Android but `ImpactHeavy` on iOS), and some values exist on only one platform. Never pass a raw integer or an Android kind on iOS (or vice versa) — always use the enum member that matches the running platform, otherwise you get the wrong effect or a `false` return.
 
-These constants are referenced by the following functions:
+<br>
 
-* [MobileUtils_Vibrate_Predefined](vibration#mobileutils_vibrate_predefined)
+**Syntax:**
+
+> ```gml
+> mobile_utils_vibrate_predefined(kind)
+> ```
+
+|Argument|Type|Description|
+|----|----|----|
+|kind|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The predefined effect to play — a [MobileUtilsAndroidVibrationKind](vibration#mobileutilsandroidvibrationkind) member on Android or a [MobileUtilsIOSVibrationKind](vibration#mobileutilsiosvibrationkind) member on iOS|
+
+<br>
+
+**Returns:**
+
+> [Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
+
+`true` if the effect was played, `false` if the device cannot play it or the kind is not valid for the platform
+
+<br>
+
+**Example:**
+
+```gml
+if (mobile_utils_vibrate_is_available())
+{
+    var _kind = (os_type == os_ios)
+        ? MobileUtilsIOSVibrationKind.ImpactMedium
+        : MobileUtilsAndroidVibrationKind.Click;
+    mobile_utils_vibrate_predefined(_kind);
+}
+```
+The code above plays a predefined haptic using the enum member appropriate to the current platform.
+
+<br>
+
+
+---
+
+<p align="right"><a href="#top">Back To Top</a></p>
+
+# mobile_utils_vibrate_shot
+
+This function plays a single vibration of the given duration.
+
+On iOS 13 and later this is a continuous Core Haptics event of the requested length; on older iOS it falls back to a predefined impact. On Android it is a one-shot vibration of the requested duration.
+
+<br>
+
+**Syntax:**
+
+> ```gml
+> mobile_utils_vibrate_shot(milliseconds)
+> ```
+
+|Argument|Type|Description|
+|----|----|----|
+|milliseconds|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The vibration duration in milliseconds (must be greater than 0)|
+
+<br>
+
+**Returns:**
+
+> [Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
+
+`true` if the vibration was played, `false` on an invalid duration or an incapable device
+
+<br>
+
+**Example:**
+
+```gml
+if (mobile_utils_vibrate_is_available())
+{
+    mobile_utils_vibrate_shot(1000);
+}
+```
+The code above plays a one-second vibration when the device supports it.
+
+<br>
+
+
+---
+
+<p align="right"><a href="#top">Back To Top</a></p>
+
+# MobileUtilsVibrationAvailability
+
+This enumeration contains the vibration capability levels returned by [mobile_utils_vibrate_is_available](vibration#mobile_utils_vibrate_is_available).
 
 <br>
 
 |Member|Description|
 |----|----|
-|`MobileUtils_VIBRATE_KIND_ANDROID_CLICK`|A click effect on Android.|
-|`MobileUtils_VIBRATE_KIND_ANDROID_DOUBLE_CLICK`|A double click effect on Android.|
-|`MobileUtils_VIBRATE_KIND_ANDROID_HEAVY_CLICK`|A heavy click effect on Android.|
-|`MobileUtils_VIBRATE_KIND_ANDROID_TICK`|A tick effect on Android.|
-|`MobileUtils_VIBRATE_KIND_IOS_IMPACT_LIGHT`|A light impact haptic effect on iOS.|
-|`MobileUtils_VIBRATE_KIND_IOS_IMPACT_MEDIUM`|A medium impact haptic effect on iOS.|
-|`MobileUtils_VIBRATE_KIND_IOS_IMPACT_HEAVY`|A heavy impact haptic effect on iOS.|
-|`MobileUtils_VIBRATE_KIND_IOS_IMPACT_RIGID`|A rigid impact haptic effect on iOS. This is only available on iOS >= 13.|
-|`MobileUtils_VIBRATE_KIND_IOS_IMPACT_SOFT`|A soft impact haptic effect on iOS. This is only available on iOS >= 13.|
-|`MobileUtils_VIBRATE_KIND_IOS_SELECTION`|A selection haptic effect on iOS.|
-|`MobileUtils_VIBRATE_KIND_IOS_NOTIFICATION_WARNING`|A warning notification haptic effect on iOS.|
-|`MobileUtils_VIBRATE_KIND_IOS_NOTIFICATION_SUCCESS`|A success notification haptic effect on iOS.|
-|`MobileUtils_VIBRATE_KIND_IOS_NOTIFICATION_ERROR`|An error notification haptic effect on iOS.|
+|`None`|The device has no vibration hardware.|
+|`Basic`|The device supports basic vibration.|
+|`HapticEngine`|The device has a dedicated haptic engine (iOS only).|
 
 <br>
+
+
+---
+
+<p align="right"><a href="#top">Back To Top</a></p>
+
+# MobileUtilsAndroidVibrationKind
+
+This enumeration contains the predefined haptic effects available on **Android**, for use with [mobile_utils_vibrate_predefined](vibration#mobile_utils_vibrate_predefined).
+
+<br>
+
+|Member|Description|
+|----|----|
+|`Click`|A single click effect.|
+|`DoubleClick`|A double click effect.|
+|`Tick`|A light tick effect.|
+|`HeavyClick`|A heavy click effect.|
+
+<br>
+
+
+---
+
+<p align="right"><a href="#top">Back To Top</a></p>
+
+# MobileUtilsIOSVibrationKind
+
+This enumeration contains the predefined haptic effects available on **iOS**, for use with [mobile_utils_vibrate_predefined](vibration#mobile_utils_vibrate_predefined).
+
+<br>
+
+|Member|Description|
+|----|----|
+|`ImpactLight`|A light impact feedback.|
+|`ImpactMedium`|A medium impact feedback.|
+|`ImpactHeavy`|A heavy impact feedback.|
+|`ImpactRigid`|A rigid impact feedback (iOS 13+).|
+|`ImpactSoft`|A soft impact feedback (iOS 13+).|
+|`Selection`|A selection-changed feedback.|
+|`NotificationWarning`|A warning notification feedback.|
+|`NotificationSuccess`|A success notification feedback.|
+|`NotificationError`|An error notification feedback.|
+
+<br>
+
+
+---

@@ -2,19 +2,19 @@
 
 # **Night Mode**
 
-This module provides functionality related to night mode.
+This module reports whether the device is using light or dark (night) mode on **Android** and **iOS**.
 
 ## Functions
 
-These are the functions in this module:
+The following function is provided:
 
-* [MobileUtils_NightMode_Check](nightmode#mobileutils_nightmode_check)
+* [mobile_utils_night_mode_check](nightmode#mobile_utils_night_mode_check)
 
 ## Constants
 
-These are the constants in this module:
+The following constant is used by this module:
 
-* [MobileUtils_NightMode](nightmode#mobileutils_nightmode)
+* [MobileUtilsNightMode](nightmode#mobileutilsnightmode)
 
 <br>
 
@@ -22,58 +22,63 @@ These are the constants in this module:
 
 <p align="right"><a href="#top">Back To Top</a></p>
 
-# MobileUtils_NightMode_Check
+# mobile_utils_night_mode_check
 
-This function returns the night mode setting of the device.
+This function returns the device's current interface style (light or dark / night mode).
+
+The returned value is a member of the [MobileUtilsNightMode](nightmode#mobileutilsnightmode) enumeration.
 
 <br>
 
 **Syntax:**
 
 > ```gml
-> MobileUtils_NightMode_Check()
+> mobile_utils_night_mode_check()
 > ```
-
-<br>
-
- <br>
 
 <br>
 
 **Returns:**
 
-> [MobileUtils_NightMode](nightmode#mobileutils_nightmode)
+> [Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
+
+The current night-mode state
 
 <br>
 
 **Example:**
 
 ```gml
-var _mode = MobileUtils_NightMode_Check();
+switch (mobile_utils_night_mode_check())
+{
+    case MobileUtilsNightMode.Dark:      _str = "Dark";      break;
+    case MobileUtilsNightMode.Light:     _str = "Light";     break;
+    case MobileUtilsNightMode.Undefined: _str = "Undefined"; break;
+}
+draw_text(x, y, _str + " Mode");
 ```
+The code above reads the current night-mode state and draws it on screen.
 
 <br>
 
-<br>
 
 ---
 
 <p align="right"><a href="#top">Back To Top</a></p>
 
-# MobileUtils_NightMode
+# MobileUtilsNightMode
 
-This set of constants represents the night mode setting.
-
-These constants are referenced by the following functions:
-
-* [MobileUtils_NightMode_Check](nightmode#mobileutils_nightmode_check)
+This enumeration contains the possible interface styles returned by [mobile_utils_night_mode_check](nightmode#mobile_utils_night_mode_check).
 
 <br>
 
 |Member|Description|
 |----|----|
-|`MobileUtils_NightMode_Night`|Night mode is set to night|
-|`MobileUtils_NightMode_Light`|Night mode is set to light|
-|`MobileUtils_NightMode_Undefined`|Night mode is undefined|
+|`Dark`|The device is in dark (night) mode.|
+|`Light`|The device is in light mode.|
+|`Undefined`|The interface style could not be determined.|
 
 <br>
+
+
+---

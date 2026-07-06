@@ -2,102 +2,24 @@
 
 # **Local Notifications**
 
-This module contains functionality for working with local push notifications.
+This module schedules, cancels and listens for local notifications, and manages notification permission, on **Android** and **iOS**.
 
 ## Functions
 
-These are the functions in this module:
+The following functions are provided to work with local notifications:
 
-* [LocalPushNotification_Create](local_notifications#localpushnotification_create)
-* [LocalPushNotification_Cancel](local_notifications#localpushnotification_cancel)
-* [LocalPushNotification_iOS_Permission_Request](local_notifications#localpushnotification_ios_permission_request)
-* [LocalPushNotification_iOS_Permission_Status](local_notifications#localpushnotification_ios_permission_status)
-* [LocalPushNotification_Create_Ext](local_notifications#localpushnotification_create_ext)
+* [mobile_utils_notification_create](local_notifications#mobile_utils_notification_create)
+* [mobile_utils_notification_create_ext](local_notifications#mobile_utils_notification_create_ext)
+* [mobile_utils_notification_cancel](local_notifications#mobile_utils_notification_cancel)
+* [mobile_utils_notification_set_listener](local_notifications#mobile_utils_notification_set_listener)
+* [mobile_utils_notification_request_permission](local_notifications#mobile_utils_notification_request_permission)
+* [mobile_utils_notification_permission_status](local_notifications#mobile_utils_notification_permission_status)
 
 ## Constants
 
-These are the constants used with local notifications:
+The following constant is used by this module:
 
-* [LocalPushNotification_iOS_Permission](local_notifications#localpushnotification_ios_permission)
-
-<br>
-
----
-
-<p align="right"><a href="#top">Back To Top</a></p>
-
-# LocalPushNotification_Create
-
-This function creates a local push notification to be delivered some time in the future.
-
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Push Notification Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Push_Notifications.htm).
-
-<br>
-
-**Syntax:**
-
-> ```gml
-> LocalPushNotification_Create(uid, seconds, title, message, data)
-> ```
-
-|Argument|Type|Description|
-|----|----|----|
-|uid|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The ID of the notification|
-|seconds|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The number of seconds after which to display the notification|
-|title|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification title|
-|message|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification message|
-|data|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification data|
-
-<br>
-
- <br>
-
-<br>
-
-**Returns:**
-
-> [Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
-
-<br>
-
-**Triggers:**
-
-> [Push Notification Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Push_Notifications.htm)
-
-This event is triggered when the push notification is shown.
-
-|Key|Type|Description|
-|----|----|----|
-|type|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The string `"Notification_Local"`|
-|id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique ID of the notification|
-|title|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification title|
-|message|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification message|
-|data|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification data|
-
-<br>
-
-**Example:**
-
-```gml
-/// Create Event
-LocalPushNotification_Create("notification", 10, "Title", "This is a notification!", "data_goes_here");
-```
-In the Create event a local push notification is created. The notification is shown after 10 seconds.
-```gml
-/// Async Push Notification Event
-if(async_load[? "type"] == "Notification_Local")
-{
-    // At this point a notification has been fired.
-    // We are now able to access all its parameters.
-    show_debug_message("notification_id: " + async_load[? "id"]);
-    show_debug_message("notification_title: " + async_load[? "title"]);
-    show_debug_message("notification_message: " + async_load[? "message"]);
-    show_debug_message("notification_data: " + async_load[? "data"]);
-}
-```
-When the notification is shown the [Push Notification Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Push_Notifications.htm) is also triggered. The details of the notification can be retrieved from the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) variable.
-
-<br>
+* [MobileUtilsNotificationPermission](local_notifications#mobileutilsnotificationpermission)
 
 <br>
 
@@ -105,25 +27,31 @@ When the notification is shown the [Push Notification Async Event](https://manua
 
 <p align="right"><a href="#top">Back To Top</a></p>
 
-# LocalPushNotification_Cancel
+# mobile_utils_notification_create
 
-This function cancels the previously created local notification with the given unique ID.
+This function schedules a local notification to be shown after a delay.
+
+The notification fires `seconds` from now, showing `title` and `message`. The `data` string is an arbitrary payload that is delivered back to your listener when the notification is presented or tapped (see [mobile_utils_notification_set_listener](local_notifications#mobile_utils_notification_set_listener)). Scheduling a new notification with an `identifier` that is already pending replaces the previous one.
+
+> [!NOTE]
+>
+>  If `seconds` is `0` or negative the call does nothing. Notification permission must be granted for the notification to appear (see [mobile_utils_notification_request_permission](local_notifications#mobile_utils_notification_request_permission)).
 
 <br>
 
 **Syntax:**
 
 > ```gml
-> LocalPushNotification_Cancel(uid)
+> mobile_utils_notification_create(identifier, seconds, title, message, data)
 > ```
 
 |Argument|Type|Description|
 |----|----|----|
-|uid|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique ID of the local notification|
-
-<br>
-
- <br>
+|identifier|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|A unique identifier for this notification (used to cancel or replace it)|
+|seconds|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The delay before the notification fires, in seconds (must be greater than 0)|
+|title|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification title|
+|message|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification body text|
+|data|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|An arbitrary payload string delivered back through the listener|
 
 <br>
 
@@ -136,292 +64,312 @@ This function cancels the previously created local notification with the given u
 **Example:**
 
 ```gml
-LocalPushNotification_Cancel(uid);
+mobile_utils_notification_create("daily_reminder", 5, "Come back!", "Your energy is full.", "reminder");
 ```
+The code above schedules a notification to appear five seconds from now.
 
 <br>
 
-<br>
 
 ---
 
 <p align="right"><a href="#top">Back To Top</a></p>
 
-# LocalPushNotification_iOS_Permission_Request
+# mobile_utils_notification_create_ext
 
-This function requests permissions for sending local push notifications on iOS.
+This function schedules a local notification with an image, extending [mobile_utils_notification_create](local_notifications#mobile_utils_notification_create).
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm).
+It behaves exactly like [mobile_utils_notification_create](local_notifications#mobile_utils_notification_create) but also takes an `image_path`. On Android the image is shown as the notification's large icon; on iOS it is attached to the notification. The path is used as-is if absolute, otherwise it is resolved relative to the application's storage area; if the file cannot be used, the notification is still scheduled without the image.
 
 <br>
 
 **Syntax:**
 
 > ```gml
-> LocalPushNotification_iOS_Permission_Request()
-> ```
-
-<br>
-
- <br>
-
-<br>
-
-**Returns:**
-
-> [Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
-
-<br>
-
-**Triggers:**
-
-> [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm)
-
-|Key|Type|Description|
-|----|----|----|
-|type|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The string `"LocalPushNotification_iOS_Permission_Request"`|
-|success|[Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|Whether the request was successful|
-|value|[Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|Whether the permission was granted (`true`) or denied (`false`)|
-
-<br>
-
-**Example:**
-
-```gml
-/// Create Event
-iOS_permission_status = LocalPushNotification_iOS_Permission_Status_NotDetermined;
-if(os_type == os_ios)
-{
-    LocalPushNotification_iOS_Permission_Request();
-}
-```
-In the Create event a request to obtain permissions on iOS is made.
-```gml
-/// Async Social Event
-switch(async_load[? "type"])
-{
-    // @triggered by LocalPushNotification_iOS_Permission_Request()
-    case "LocalPushNotification_iOS_Permission_Request":
-
-        // Early exit if the request was not successful
-        if (!async_load[?"success"]) break;
-
-        // The 'value' key contains either the value: 0 - Permission was denied; 1 - Permission was granted
-        if(async_load[?"value"])
-        {
-            // At this point we know we have been authorized to deliver notifications to the user.
-            iOS_permission_status = LocalPushNotification_iOS_Permission_Status_Authorized;
-        }
-        else
-        {
-            // At this point we know we have been denied to deliver notifications to the user.
-            iOS_permission_status = LocalPushNotification_iOS_Permission_Status_Denied;
-        }
-        break;
-
-    // Other cases...
-}
-```
-In the Async Social event the event type is checked. A type of `"LocalPushNotification_iOS_Permission_Request"` indicates a response to the earlier request.
-If the request was unsuccesful, further code execution is stopped. If it was successful, the corresponding value of [LocalPushNotification_iOS_Permission](local_notifications#localpushnotification_ios_permission) is assigned to the variable `iOS_permission_status`.
-
-<br>
-
-<br>
-
----
-
-<p align="right"><a href="#top">Back To Top</a></p>
-
-# LocalPushNotification_iOS_Permission_Status
-
-This function requests the current permission status regarding local push notifications on iOS.
-
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm).
-
-<br>
-
-**Syntax:**
-
-> ```gml
-> LocalPushNotification_iOS_Permission_Status()
-> ```
-
-<br>
-
- <br>
-
-<br>
-
-**Returns:**
-
-> [Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
-
-<br>
-
-**Triggers:**
-
-> [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm)
-
-|Key|Type|Description|
-|----|----|----|
-|type|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The string `"LocalPushNotification_iOS_Permission_Status"`|
-|value|[LocalPushNotification_iOS_Permission](local_notifications#localpushnotification_ios_permission)|The status of the permission|
-
-<br>
-
-**Example:**
-
-```gml
-/// Create Event
-iOS_permission_status = LocalPushNotification_iOS_Permission_Status_NotDetermined;
-if(os_type == os_ios)
-{
-    LocalPushNotification_iOS_Permission_Status();
-}
-```
-In the Create event a variable is first set to store the permission status on iOS. It is assigned the constant `LocalPushNotification_iOS_Permission_Status_NotDetermined` to indicate that the status hasn't been determined yet.
-In case the [os_type](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/OS_And_Compiler/os_type.htm) equals `os_ios`, an asynchronous request is made to retrieve the permission.
-```gml
-/// Async Social Event
-switch(async_load[? "type"])
-{
-    // @triggered by LocalPushNotification_iOS_Permission_Status()
-    case "LocalPushNotification_iOS_Permission_Status":
-        iOS_permission_status =  async_load[? "value"];
-        switch(iOS_permission_status)
-        {
-            case LocalPushNotification_iOS_Permission_Status_Authorized:
-                // At this point we know we have been authorized to deliver notifications to the user.
-                break;
-            case LocalPushNotification_iOS_Permission_Status_Denied:
-                // At this point we know we have been denided to deliver notifications to the user.
-                break;
-            case LocalPushNotification_iOS_Permission_Status_NotDetermined:
-                // At this point we know we haven't requested for permissions just yet
-                // We use this logic to request for the permission the function below doesn't return
-                // any value but triggers an Async Push Notification Event of the same 'type' value.
-                LocalPushNotification_iOS_Permission_Request();
-                break;
-        }
-
-    // Other cases ...
-```
-In the Async Social event the event type is checked. When it is the string `"LocalPushNotification_iOS_Permission_Status"` this means it's a response to the request sent earlier.
-[async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm)'s `value` member is then assigned to `iOS_permission_status` and the value is then checked. If the permission status is still undetermined, a request for permissions is sent using [LocalPushNotification_iOS_Permission_Request](local_notifications#localpushnotification_ios_permission_request).
-
-<br>
-
-<br>
-
----
-
-<p align="right"><a href="#top">Back To Top</a></p>
-
-# LocalPushNotification_Create_Ext
-
-This function creates a local push notification which can have an icon image on it.
-
-The function allows you to provide a custom icon image to display on the notification.
-You can save any sprite from GameMaker to a PNG file using the [sprite_save](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Asset_Management/Sprites/Sprite_Manipulation/sprite_save.htm) function and pass the resulting file as the `filename` parameter.
-
-> [!NOTE]
->
->  This function can only be used on Android.
-
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Push Notification Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Push_Notifications.htm).
-
-<br>
-
-**Syntax:**
-
-> ```gml
-> LocalPushNotification_Create_Ext(uid, seconds, title, message, data, filename)
+> mobile_utils_notification_create_ext(identifier, seconds, title, message, data, image_path)
 > ```
 
 |Argument|Type|Description|
 |----|----|----|
-|uid|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The ID of the notification|
-|seconds|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The number of seconds after which to display the notification|
+|identifier|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|A unique identifier for this notification (used to cancel or replace it)|
+|seconds|[Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|The delay before the notification fires, in seconds (must be greater than 0)|
 |title|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification title|
-|message|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification message|
-|data|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|Extra data to include with the notification (can be retrieved in the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) in the async event)|
-|filename|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The path to a custom icon image to display on the notification|
-
-<br>
-
- <br>
+|message|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification body text|
+|data|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|An arbitrary payload string delivered back through the listener|
+|image_path|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The path to an image to show with the notification|
 
 <br>
 
 **Returns:**
 
-> [Real](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)
-
-<br>
-
-**Triggers:**
-
-> [Push Notification Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Push_Notifications.htm)
-
-This event is triggered when the push notification is shown.
-
-|Key|Type|Description|
-|----|----|----|
-|type|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The string `"Notification_Local"`|
-|id|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The unique ID of the notification|
-|title|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification title|
-|message|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification message|
-|data|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification data|
+> N/A
 
 <br>
 
 **Example:**
 
 ```gml
-/// Create Event
-icon_sprite = sprite_duplicate(spr_notification);
-sprite_save(icon_sprite, 0, "icon.png");
-sprite_delete(icon_sprite);
-LocalPushNotification_Create_Ext("notification", 10, "Title", "This is a notification!", "data_goes_here", "icon.png");
+// Save a sprite to disk, then schedule a notification that shows it.
+var _file = "notification_icon.png";
+sprite_save(spr_icon, 0, _file);
+mobile_utils_notification_create_ext("with_icon", 5, "Large Icon!", "Nice, right?", "", _file);
 ```
-In the Create event a local push notification is created. The notification is shown after 10 seconds.
-```gml
-/// Async Push Notification Event
-if(async_load[? "type"] == "Notification_Local")
-{
-    // At this point a notification has been fired.
-    // We are now able to access all its parameters.
-    show_debug_message("notification_id: " + async_load[? "id"]);
-    show_debug_message("notification_title: " + async_load[? "title"]);
-    show_debug_message("notification_message: " + async_load[? "message"]);
-    show_debug_message("notification_data: " + async_load[? "data"]);
-}
-```
-When the notification is shown the [Push Notification Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Push_Notifications.htm) is also triggered. The details of the notification can be retrieved from the [async_load](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Variables/Builtin_Global_Variables/async_load.htm) variable.
+The code above schedules a notification that displays an image.
 
 <br>
 
-<br>
 
 ---
 
 <p align="right"><a href="#top">Back To Top</a></p>
 
-# LocalPushNotification_iOS_Permission
+# mobile_utils_notification_cancel
 
-This set of constants holds the possible values for the permission on iOS.
+This function cancels a pending local notification that was scheduled with [mobile_utils_notification_create](local_notifications#mobile_utils_notification_create) or [mobile_utils_notification_create_ext](local_notifications#mobile_utils_notification_create_ext).
+
+If no notification with the given identifier is pending, the call has no effect.
+
+<br>
+
+**Syntax:**
+
+> ```gml
+> mobile_utils_notification_cancel(identifier)
+> ```
+
+|Argument|Type|Description|
+|----|----|----|
+|identifier|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The identifier of the notification to cancel|
+
+<br>
+
+**Returns:**
+
+> N/A
+
+<br>
+
+**Example:**
+
+```gml
+mobile_utils_notification_cancel("daily_reminder");
+```
+The code above cancels a previously scheduled notification.
+
+<br>
+
+
+---
+
+<p align="right"><a href="#top">Back To Top</a></p>
+
+# mobile_utils_notification_set_listener
+
+This function registers a listener that is called whenever a local notification is presented (while the app is in the foreground) or tapped by the player.
+
+The listener stays registered and may be invoked many times. Notifications that arrive before a listener is registered — for example a tap that cold-starts the app — are queued and delivered as soon as the listener is set.
+
+> [!NOTE]
+>
+>  The `image_path` member is only populated on Android; on iOS it is always an empty string.
+
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm).
+
+<br>
+
+**Syntax:**
+
+> ```gml
+> mobile_utils_notification_set_listener(callback)
+> ```
+
+|Argument|Type|Description|
+|----|----|----|
+|callback|[Function](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Script_Functions.htm)|The listener method to call for each presented or tapped notification|
+
+<br>
+
+**Returns:**
+
+> N/A
+
+<br>
+
+**Triggers:**
+
+> [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm)
+
+This callback is triggered each time a local notification is presented or tapped.
+
+|Key|Type|Description|
+|----|----|----|
+|identifier|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The identifier of the notification|
+|title|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification title|
+|message|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The notification body text|
+|data|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The payload string that was supplied when the notification was created|
+|image_path|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The image path associated with the notification (Android only; always empty on iOS)|
+
+<br>
+
+**Example:**
+
+```gml
+mobile_utils_notification_set_listener(function(_id, _title, _message, _data, _image_path)
+{
+    show_debug_message($"Notification '{_id}' fired: {_title} - {_message}");
+});
+```
+The code above registers a listener that logs every notification as it is presented or tapped.
+
+<br>
+
+
+---
+
+<p align="right"><a href="#top">Back To Top</a></p>
+
+# mobile_utils_notification_request_permission
+
+This function requests permission to show notifications, prompting the player if required.
+
+On Android 13+ this triggers the runtime `POST_NOTIFICATIONS` prompt; on iOS it requests notification authorization. On platforms/versions with no runtime prompt it reports the current effective setting.
+
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm).
+
+<br>
+
+**Syntax:**
+
+> ```gml
+> mobile_utils_notification_request_permission(callback)
+> ```
+
+|Argument|Type|Description|
+|----|----|----|
+|callback|[Function](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Script_Functions.htm)|The method to call once the permission request resolves|
+
+<br>
+
+**Returns:**
+
+> N/A
+
+<br>
+
+**Triggers:**
+
+> [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm)
+
+This callback is triggered when the permission request resolves.
+
+|Key|Type|Description|
+|----|----|----|
+|granted|[Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|Whether notification permission is granted|
+|error|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The error message (empty when `granted` is `true`)|
+
+<br>
+
+**Example:**
+
+```gml
+mobile_utils_notification_request_permission(function(_granted, _error)
+{
+    if (!_granted) show_debug_message("Notifications not granted: " + _error);
+});
+```
+The code above requests notification permission and logs the outcome.
+
+<br>
+
+
+---
+
+<p align="right"><a href="#top">Back To Top</a></p>
+
+# mobile_utils_notification_permission_status
+
+This function queries the current notification permission status without prompting the player.
+
+The status passed to the callback is a member of the [MobileUtilsNotificationPermission](local_notifications#mobileutilsnotificationpermission) enumeration.
+
+> [!NOTE]
+>
+>  `Provisional` and `Ephemeral` are only ever reported on iOS.
+
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm).
+
+<br>
+
+**Syntax:**
+
+> ```gml
+> mobile_utils_notification_permission_status(callback)
+> ```
+
+|Argument|Type|Description|
+|----|----|----|
+|callback|[Function](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Script_Functions.htm)|The method to call with the current permission status|
+
+<br>
+
+**Returns:**
+
+> N/A
+
+<br>
+
+**Triggers:**
+
+> [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm)
+
+This callback is triggered with the current notification permission status.
+
+|Key|Type|Description|
+|----|----|----|
+|status|[MobileUtilsNotificationPermission](local_notifications#mobileutilsnotificationpermission)|The current notification permission status|
+
+<br>
+
+**Example:**
+
+```gml
+mobile_utils_notification_permission_status(function(_status)
+{
+    if (_status == MobileUtilsNotificationPermission.NotDetermined)
+    {
+        mobile_utils_notification_request_permission(function(_granted, _error) {});
+    }
+});
+```
+The code above checks the notification permission and requests it only if it has not been decided yet.
+
+<br>
+
+
+---
+
+<p align="right"><a href="#top">Back To Top</a></p>
+
+# MobileUtilsNotificationPermission
+
+This enumeration contains the possible notification permission states reported by [mobile_utils_notification_permission_status](local_notifications#mobile_utils_notification_permission_status) (and used with [mobile_utils_notification_request_permission](local_notifications#mobile_utils_notification_request_permission)).
 
 These constants are referenced by the following functions:
 
-* [LocalPushNotification_iOS_Permission_Status](local_notifications#localpushnotification_ios_permission_status)
+* [mobile_utils_notification_permission_status](local_notifications#mobile_utils_notification_permission_status)
 
 <br>
 
 |Member|Description|
 |----|----|
-|`LocalPushNotification_iOS_Permission_Status_Authorized`|Authorized to deliver notifications to the user|
-|`LocalPushNotification_iOS_Permission_Status_Denied`|Denied authorization to deliver notifications to the user|
-|`LocalPushNotification_iOS_Permission_Status_NotDetermined`|Not determined if we're autorized to deliver notifications. The request for the permission still needs to be made.|
+|`Unknown`|The permission state could not be determined.|
+|`NotDetermined`|The player has not yet been asked for permission.|
+|`Denied`|Notifications are not permitted.|
+|`Authorized`|Notifications are permitted.|
+|`Provisional`|Notifications are provisionally authorized (iOS only).|
+|`Ephemeral`|Notifications are ephemerally authorized, e.g. for an App Clip (iOS only).|
 
 <br>
+
+
+---

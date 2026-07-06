@@ -2,13 +2,13 @@
 
 # **Gallery**
 
-This module provides interaction with the gallery.
+This module lets the player pick an image from the device's photo gallery on **Android** and **iOS**.
 
 ## Functions
 
-These are the functions in this module:
+The following function is provided to work with the gallery:
 
-* [MobileUtils_Gallery_Open](gallery#mobileutils_gallery_open)
+* [mobile_utils_gallery_open](gallery#mobile_utils_gallery_open)
 
 <br>
 
@@ -16,23 +16,29 @@ These are the functions in this module:
 
 <p align="right"><a href="#top">Back To Top</a></p>
 
-# MobileUtils_Gallery_Open
+# mobile_utils_gallery_open
 
-This function opens the gallery to select a photo.
+This function opens the device's photo gallery so the player can pick an image.
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm).
+This is an asynchronous function: once the player selects an image (or cancels), the `callback` method is invoked with the outcome. On success the chosen image is copied into the application's storage area and both its absolute path and its base filename are passed to the callback.
+
+> [!NOTE]
+>
+>  On iOS the photo-library permission is requested automatically; the prompt text comes from the Photo Usage Description extension option (see [Extension Options](extension_options)).
+
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm).
 
 <br>
 
 **Syntax:**
 
 > ```gml
-> MobileUtils_Gallery_Open()
+> mobile_utils_gallery_open(callback)
 > ```
 
-<br>
-
- <br>
+|Argument|Type|Description|
+|----|----|----|
+|callback|[Function](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Script_Functions.htm)|The method to call once the selection finishes|
 
 <br>
 
@@ -44,33 +50,37 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm)
+> [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm)
+
+This callback is triggered when the gallery selection finishes.
 
 |Key|Type|Description|
 |----|----|----|
-|type|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The string `"MobileUtils_Gallery_Open"`|
-|path|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The path to the image|
+|success|[Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|Whether an image was selected and copied|
+|path|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The absolute path to the copied image (empty when `success` is `false`)|
+|filename|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The base filename of the selected image (empty when `success` is `false`)|
+|error|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The error message (empty when `success` is `true`; e.g. the selection was cancelled)|
 
 <br>
 
 **Example:**
 
 ```gml
-MobileUtils_Gallery_Open();
-```
-The code sample above triggers the mobile device gallery overlay, allowing the user to select a photo, this will later trigger a [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm).
-
-```gml
-if(async_load[?"type"] == "MobileUtils_Gallery_Open")
+mobile_utils_gallery_open(function(_success, _path, _filename, _error)
 {
-    var _path = async_load[?"path"];
-    MobileUtils_Image_Resize(_path, 300, 300);
-    MobileUtils_Image_Crop(_path, 100, 100, 100, 100);
-    Obj_MobileUtils_Gallery_Picture.sprite = sprite_add(_path, 0, 0, 0, 0, 0);
-}
+    if (!_success)
+    {
+        show_debug_message("Gallery failed: " + _error);
+        return;
+    }
+    show_debug_message($"Selected {_filename}");
+    sprite = sprite_add(_path, 1, false, false, 0, 0);
+    if (file_exists(_path)) file_delete(_path);
+});
 ```
-The code above matches the response against the correct event **type** and proceeds to resize, crop and load the sprite into a variable.
+The code above lets the player pick an image, loads it into a sprite and then removes the temporary copy.
 
 <br>
 
-<br>
+
+---

@@ -2,13 +2,13 @@
 
 # **Camera**
 
-This module provides interaction with the device's camera.
+This module provides interaction with the device's camera on **Android** and **iOS**.
 
 ## Functions
 
-These are the functions in this module:
+The following function is provided to work with the camera:
 
-* [MobileUtils_Camera_Open](camera#mobileutils_camera_open)
+* [mobile_utils_camera_open](camera#mobile_utils_camera_open)
 
 <br>
 
@@ -16,27 +16,32 @@ These are the functions in this module:
 
 <p align="right"><a href="#top">Back To Top</a></p>
 
-# MobileUtils_Camera_Open
+# mobile_utils_camera_open
 
-This function brings up the camera to take a picture.
+This function brings up the device camera so the player can take a photo.
+
+This is an asynchronous function: it does not return the captured image directly. Instead, once the player takes a photo (or cancels), the `callback` method is invoked with the outcome. On success the photo is written to a file in the application's storage area and its absolute path is passed to the callback.
 
 > [!NOTE]
 >
->  On iOS devices, permissions will be requested automatically. Android developers already have the required permissions added to the manifest by the extension:  `android.permission.READ_EXTERNAL_STORAGE`, `android.permission.WRITE_EXTERNAL_STORAGE`, `android.permission.CAMERA`.
+>  On iOS the camera permission is requested automatically the first time the camera is opened; the prompt text comes from the Camera Usage Description extension option (see [Extension Options](extension_options)). On Android the capture is delegated to the system camera app, so no `CAMERA` permission is required.
+> [!WARNING]
+>
+>  On Android the captured image is the camera app's thumbnail bitmap (reduced resolution) and is saved as a PNG, whereas iOS saves a full JPEG. Account for this difference when displaying or uploading the result.
 
-This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm).
+This function operates asynchronously, which means that it does not immediately return the requested result. Instead, upon completion of the task, it will trigger the [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm).
 
 <br>
 
 **Syntax:**
 
 > ```gml
-> MobileUtils_Camera_Open()
+> mobile_utils_camera_open(callback)
 > ```
 
-<br>
-
- <br>
+|Argument|Type|Description|
+|----|----|----|
+|callback|[Function](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Script_Functions.htm)|The method to call once the capture attempt finishes|
 
 <br>
 
@@ -48,47 +53,34 @@ This function operates asynchronously, which means that it does not immediately 
 
 **Triggers:**
 
-> [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm)
+> [Callback](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Method_Variables.htm)
+
+This callback is triggered when the capture attempt finishes.
 
 |Key|Type|Description|
 |----|----|----|
-|type|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The string `"MobileUtils_Camera_Open"`|
-|path|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The path to the photo|
-|success|[Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|Whether a picture was taken|
+|success|[Boolean](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Overview/Data_Types.htm)|Whether a photo was captured and saved|
+|path|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The absolute path to the saved image (empty when `success` is `false`)|
+|error|[String](https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Strings/Strings.htm)|The error message (empty when `success` is `true`; e.g. the capture was cancelled)|
 
 <br>
 
 **Example:**
 
 ```gml
-var _read = "android.permission.READ_EXTERNAL_STORAGE";
-var _write = "android.permission.WRITE_EXTERNAL_STORAGE";
-var _camera = "android.permission.CAMERA";
-
-if(os_type == os_ios or os_check_permission(_write) and os_check_permission(_read) and os_check_permission(_camera))
+mobile_utils_camera_open(function(_success, _path, _error)
 {
-    MobileUtils_Camera_Open();
-}
-else
-{
-    if(!os_check_permission(_write) and !os_check_permission(_read))
-        os_request_permission(_write, _read);
-
-    if(!os_check_permission(_camera))
-        os_request_permission(_camera);
-}
+    if (!_success)
+    {
+        show_debug_message("Camera failed: " + _error);
+        return;
+    }
+    sprite = sprite_add(_path, 1, false, false, 0, 0);
+});
 ```
-The code sample above triggers the mobile device camera overlay that will allow users to take a photo. This photo path can be later caught inside a [Social Async Event](https://manual.gamemaker.io/monthly/en/The_Asset_Editors/Object_Properties/Async_Events/Social.htm).
-
-```gml
-if(async_load[?"type"] == "MobileUtils_Camera_Open")
-{
-    var _path = async_load[?"path"];
-    Obj_MobileUtils_Camera_Picture.sprite = sprite_add(_path, 0, 0, 0, 0, 0);
-}
-```
-The code above matches the response against the correct event **type** and loads the newly taken photo.
+The code above opens the camera and, when a photo is taken, loads the saved image into a sprite.
 
 <br>
 
-<br>
+
+---
