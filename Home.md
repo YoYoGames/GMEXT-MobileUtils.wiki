@@ -14,6 +14,7 @@
 * Trigger predefined and custom device vibrations / haptics
 * Schedule, cancel and listen for local notifications
 * Register for Apple Push Notifications (APNs) and read the device token
+* Request and query the microphone (audio recording) permission
 
 
 ## Introduction
@@ -47,6 +48,7 @@ The following modules are available under the Mobile Utils extension:
 * [Device Vibration](vibration)
 * [Local Notifications](local_notifications)
 * [Push Notifications (APNs)](apn)
+* [Microphone](microphone)
 
 <br>
 

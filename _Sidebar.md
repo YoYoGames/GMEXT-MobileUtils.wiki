@@ -16,3 +16,4 @@
   * [Device Vibration](vibration)
   * [Local Notifications](local_notifications)
   * [Push Notifications (APNs)](apn)
+  * [Microphone](microphone)
